@@ -39,14 +39,21 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onBeforeUnmount } from 'vue';
-import { type ControllerEvent, type GameEvent, type GameTickUpdate } from '@/types/controlEvent.ts'
+import { type ControllerEvent, type GameEvent, type GameTickUpdate } from '@/types/ControllerEvent'
 import { v4 as uuidv4 } from 'uuid';
+import mp3_fx_alarm from '@/assets/alarm.mp3'
 
 const gameState: Ref<'ready' | 'running' | ' paused' | 'completed' | null> = ref('ready'); // Correcte type-declaratie
 const timeLeft : Ref<string> = ref('Wachten tot spel begint...');
 const receivedMessage : Ref<ControllerEvent | null> = ref(null);
 const refid : Ref<string> = ref('');
 const eventsQueue: Ref<string[]> = ref([]);
+
+const AssetVault = {
+  audio: {
+    effect_alarm: new Audio(mp3_fx_alarm)
+  }
+}
 
 const sendMessageToParent = (type: string, refid: string,) => {
   // Stuur een bericht naar het parent venster
@@ -60,6 +67,9 @@ onMounted(() => {
   refid.value = uuidv4();
   sendMessageToParent('CREATE_WINDOW', refid.value);
 
+  AssetVault.audio["effect_alarm"].play()
+
+
   window.addEventListener('message', (event) => {
     // Verwerk het bericht van de parent
     if (event.origin !== window.location.origin) {
@@ -67,6 +77,11 @@ onMounted(() => {
     }
     let payload : ControllerEvent = event.data.payload;
     
+    if(payload.type == 'GameEvent') {
+      let ge = payload.message as GameEvent;
+      eventsQueue.value.push(ge.type);
+    }
+
     if(payload.type == 'GameEvent') {
       let ge = payload.message as GameEvent;
       eventsQueue.value.push(ge.type);

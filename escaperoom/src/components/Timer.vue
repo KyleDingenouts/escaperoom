@@ -3,7 +3,7 @@
     <v-list-item class="px-6" height="88">
 
       <template v-slot:title v-if="timerIsRunning()"> Running... </template>
-      <template v-slot:title v-if="!timerIsRunning()"> Sequentie compleet </template>
+      <template v-slot:title v-if="!timerIsRunning()"> Sequence complete </template>
 
       <template v-slot:append>
         <v-btn
@@ -54,7 +54,7 @@
         striped
       ></v-progress-linear>
 
-      <div>Game begonnen om {{ initialDate.toLocaleTimeString() }}</div>
+      <div>Game started at {{ initialDate.toLocaleTimeString() }}</div>
     </v-card-text>
     </v-card>
   </template>
@@ -81,6 +81,10 @@ const props = defineProps({
     type: Function,
     default: () => {},
   },
+  gameState: {
+    type: String,
+    required: true
+  }
 });
 
 const secondsLeft = ref(props.initialSeconds);
@@ -97,7 +101,7 @@ const percentageComplete = computed(() : number => {
 const displayTime = computed(() : string => {
   const minutes = Math.floor(secondsLeft.value / 60);
   const remainingSeconds = secondsLeft.value % 60;
-  return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+  return `${minutes < 10 ? '0' : ''}${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
 });
 
 // Start de timer
@@ -126,7 +130,9 @@ const stopTimer = () => {
 
 // Start de timer wanneer de component gemount is
 onMounted(() => {
-  startTimer();
+  if(props.gameState != 'ready') {
+    startTimer();
+  }
 });
 
 // Zorg ervoor dat de timer wordt opgeruimd wanneer de component wordt vernietigd
